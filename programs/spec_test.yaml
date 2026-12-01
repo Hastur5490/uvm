@@ -1,0 +1,9 @@
+program:
+  - op: load_const
+    B: 493
+  - op: read_mem
+    B: 391
+  - op: write_mem
+    B: 312
+  - op: sgn
+    B: 133
