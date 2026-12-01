@@ -1,4 +1,4 @@
-"""CLI-ассемблер УВМ (Вариант №3) — Этап 1 (промежуточное представление)."""
+"""CLI-ассемблер УВМ (Вариант №3) — Этап 2 (формирование машинного кода)."""
 
 import argparse
 import sys
@@ -13,6 +13,9 @@ from src.yaml_reader import YamlFormatError, parse_uvm_yaml
 EXIT_SUCCESS = 0
 EXIT_ERROR = 2
 MIN_FIELD_VAL = 0
+OPCODE_BITS = 7
+OPCODE_MASK = 0x7F
+COMMAND_SIZE_BYTES = 4
 
 OP_SPECS: dict[str, tuple[int, int]] = {
     "load_const": (21, 11),
@@ -60,11 +63,27 @@ def translate_to_ir(source_text: str) -> list[dict[str, int]]:
     return ir_list
 
 
-def format_ir_output(ir_list: list[dict[str, int]]) -> str:
-    """Форматирование промежуточного представления в стиле спецификации."""
+def encode_command(command: dict[str, int]) -> bytes:
+    """Кодирование одной команды из промежуточного представления в 4 байта."""
+    opcode = command["A"] & OPCODE_MASK
+    operand = command["B"]
+    word = opcode | (operand << OPCODE_BITS)
+    return word.to_bytes(COMMAND_SIZE_BYTES, byteorder="little")
+
+
+def translate_to_machine_code(ir_list: list[dict[str, int]]) -> bytes:
+    """Трансляция списка промежуточных команд в двоичный машинный код."""
+    chunks = [encode_command(cmd) for cmd in ir_list]
+    return b"".join(chunks)
+
+
+def format_bytes_output(binary_data: bytes) -> str:
+    """Форматирование машинного кода побайтово в стиле спецификации УВМ."""
     lines: list[str] = []
-    for item in ir_list:
-        lines.append(f"(A={item['A']}, B={item['B']})")
+    for offset in range(0, len(binary_data), COMMAND_SIZE_BYTES):
+        chunk = binary_data[offset : offset + COMMAND_SIZE_BYTES]
+        formatted = ", ".join(f"0x{byte:02X}" for byte in chunk)
+        lines.append(formatted)
     return "\n".join(lines)
 
 
@@ -84,7 +103,7 @@ def create_parser() -> argparse.ArgumentParser:
         "--test-mode",
         action="store_true",
         default=False,
-        help="Режим тестирования с выводом внутреннего представления",
+        help="Режим тестирования с выводом машинного кода в байтах",
     )
     return parser
 
@@ -99,9 +118,11 @@ def main(argv: list[str] | None = None) -> int:
             raise FileNotFoundError(f"Исходный файл не найден: {src_path}")
         source_text = src_path.read_text(encoding="utf-8")
         ir_list = translate_to_ir(source_text)
-        Path(args.output).write_bytes(b"")
+        binary_data = translate_to_machine_code(ir_list)
+        Path(args.output).write_bytes(binary_data)
+        print(f"Число ассемблированных команд: {len(ir_list)}")
         if args.test_mode:
-            print(format_ir_output(ir_list))
+            print(format_bytes_output(binary_data))
         return EXIT_SUCCESS
     except SystemExit as err:
         return int(err.code) if err.code is not None else EXIT_ERROR
