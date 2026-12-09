@@ -1,0 +1,51 @@
+program:
+  - op: load_const
+    B: 101
+  - op: write_mem
+    B: 30
+  - op: load_const
+    B: 202
+  - op: write_mem
+    B: 31
+  - op: load_const
+    B: 303
+  - op: write_mem
+    B: 32
+  - op: load_const
+    B: 404
+  - op: write_mem
+    B: 33
+  - op: load_const
+    B: 505
+  - op: write_mem
+    B: 34
+  - op: load_const
+    B: 0
+  - op: read_mem
+    B: 30
+  - op: write_mem
+    B: 40
+  - op: load_const
+    B: 1
+  - op: read_mem
+    B: 30
+  - op: write_mem
+    B: 41
+  - op: load_const
+    B: 2
+  - op: read_mem
+    B: 30
+  - op: write_mem
+    B: 42
+  - op: load_const
+    B: 3
+  - op: read_mem
+    B: 30
+  - op: write_mem
+    B: 43
+  - op: load_const
+    B: 4
+  - op: read_mem
+    B: 30
+  - op: write_mem
+    B: 44
