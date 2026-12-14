@@ -2,7 +2,7 @@
 
 import argparse
 import sys
-import xml.etree.ElementTree as ET
+import xml.etree.ElementTree as element_tree
 from pathlib import Path
 
 ROOT_DIR = str(Path(__file__).resolve().parent.parent)
@@ -137,14 +137,14 @@ def build_xml_dump(
     memory: list[int], start_addr: int, end_addr: int
 ) -> str:
     """Формирование XML-дампа выбранного диапазона адресов памяти УВМ."""
-    root = ET.Element("memory")
+    root = element_tree.Element("memory")
     for addr in range(start_addr, end_addr + 1):
-        cell = ET.SubElement(
+        cell = element_tree.SubElement(
             root, "cell", address=str(addr)
         )
         cell.text = str(memory[addr])
-    ET.indent(root, space="  ")
-    return ET.tostring(root, encoding="unicode") + "\n"
+    element_tree.indent(root, space="  ")
+    return element_tree.tostring(root, encoding="unicode") + "\n"
 
 
 def create_parser() -> argparse.ArgumentParser:
