@@ -2,7 +2,7 @@
 
 import tempfile
 import unittest
-import xml.etree.ElementTree as ET
+import xml.etree.ElementTree as element_tree
 from pathlib import Path
 
 from src.assembler import translate_to_ir, translate_to_machine_code
@@ -52,7 +52,7 @@ class TestInterpreterStage3(unittest.TestCase):
         mem[5] = 777
         mem[6] = 888
         xml_str = build_xml_dump(mem, 5, 6)
-        root = ET.fromstring(xml_str)
+        root = element_tree.fromstring(xml_str)
         self.assertEqual(root.tag, "memory")
         cells = root.findall("cell")
         self.assertEqual(len(cells), 2)
@@ -89,7 +89,7 @@ class TestInterpreterStage3(unittest.TestCase):
                 ["-i", str(bin_file), "-o", str(xml_file), "-r", "40:44"]
             )
             self.assertEqual(code, EXIT_SUCCESS)
-            root = ET.fromstring(xml_file.read_text(encoding="utf-8"))
+            root = element_tree.fromstring(xml_file.read_text(encoding="utf-8"))
             values = [int(cell.text or "0") for cell in root.findall("cell")]
             self.assertEqual(values, EXPECTED_ARRAY)
 
