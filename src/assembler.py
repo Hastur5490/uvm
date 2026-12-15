@@ -15,6 +15,7 @@ EXIT_ERROR = 2
 MIN_UNSIGNED_VAL = 0
 OPCODE_BITS = 7
 OPCODE_MASK = 0x7F
+OPERAND_MASK = 0x1FFFFFF
 COMMAND_SIZE_BYTES = 4
 
 OP_SPECS: dict[str, tuple[int, int, bool]] = {
@@ -75,8 +76,8 @@ def translate_to_ir(source_text: str) -> list[dict[str, int]]:
 def encode_command(command: dict[str, int]) -> bytes:
     """Кодирование одной команды из промежуточного представления в 4 байта."""
     opcode = command["A"] & OPCODE_MASK
-    operand = command["B"]
-    word = opcode | ((operand & 0x1FFFFFF) << OPCODE_BITS)
+    operand = command["B"] & OPERAND_MASK
+    word = opcode | (operand << OPCODE_BITS)
     return word.to_bytes(COMMAND_SIZE_BYTES, byteorder="little")
 
 

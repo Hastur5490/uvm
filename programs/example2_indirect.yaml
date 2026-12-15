@@ -1,0 +1,19 @@
+program:
+  # Пример 2: косвенная адресация через указатель в памяти
+  # Ячейка 25 хранит адрес 30, ячейка 30 хранит число -99
+  - op: load_const
+    B: 30
+  - op: write_mem
+    B: 25
+  - op: load_const
+    B: -99
+  - op: write_mem
+    B: 30
+  - op: load_const
+    B: 0
+  - op: read_mem
+    B: 25
+  - op: read_mem
+    B: 0
+  - op: sgn
+    B: 31

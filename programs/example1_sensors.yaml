@@ -1,0 +1,44 @@
+program:
+  # Пример 1: классификация отклонений датчиков [-5, 18, 0, -20]
+  # Исходные данные в ячейках 30..33, коды состояния в ячейках 40..43
+  - op: load_const
+    B: -5
+  - op: write_mem
+    B: 30
+  - op: load_const
+    B: 18
+  - op: write_mem
+    B: 31
+  - op: load_const
+    B: 0
+  - op: write_mem
+    B: 32
+  - op: load_const
+    B: -20
+  - op: write_mem
+    B: 33
+
+  - op: load_const
+    B: 0
+  - op: read_mem
+    B: 30
+  - op: sgn
+    B: 40
+  - op: load_const
+    B: 1
+  - op: read_mem
+    B: 30
+  - op: sgn
+    B: 41
+  - op: load_const
+    B: 2
+  - op: read_mem
+    B: 30
+  - op: sgn
+    B: 42
+  - op: load_const
+    B: 3
+  - op: read_mem
+    B: 30
+  - op: sgn
+    B: 43

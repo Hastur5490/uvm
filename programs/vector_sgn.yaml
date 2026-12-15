@@ -1,0 +1,70 @@
+program:
+  # Инициализация исходного вектора длины 6 по адресам 40..45:
+  # [-12, 0, 25, -1, 100, 0]
+  - op: load_const
+    B: -12
+  - op: write_mem
+    B: 40
+  - op: load_const
+    B: 0
+  - op: write_mem
+    B: 41
+  - op: load_const
+    B: 25
+  - op: write_mem
+    B: 42
+  - op: load_const
+    B: -1
+  - op: write_mem
+    B: 43
+  - op: load_const
+    B: 100
+  - op: write_mem
+    B: 44
+  - op: load_const
+    B: 0
+  - op: write_mem
+    B: 45
+
+  # Поэлементное применение sgn() с перезаписью результата в исходный вектор
+  - op: load_const
+    B: 0
+  - op: read_mem
+    B: 40
+  - op: sgn
+    B: 40
+
+  - op: load_const
+    B: 1
+  - op: read_mem
+    B: 40
+  - op: sgn
+    B: 41
+
+  - op: load_const
+    B: 2
+  - op: read_mem
+    B: 40
+  - op: sgn
+    B: 42
+
+  - op: load_const
+    B: 3
+  - op: read_mem
+    B: 40
+  - op: sgn
+    B: 43
+
+  - op: load_const
+    B: 4
+  - op: read_mem
+    B: 40
+  - op: sgn
+    B: 44
+
+  - op: load_const
+    B: 5
+  - op: read_mem
+    B: 40
+  - op: sgn
+    B: 45
