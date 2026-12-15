@@ -1,5 +1,5 @@
 @echo off
-py src/assembler.py -i programs/copy_array.yaml -o copy_array.bin
-py src/interpreter.py -i copy_array.bin -o dump.xml -r 30:44
+py src/assembler.py -i programs/sgn_test.yaml -o sgn_test.bin
+py src/interpreter.py -i sgn_test.bin -o dump.xml -r 20:23
 type dump.xml
 pause

@@ -1,4 +1,4 @@
-"""CLI-интерпретатор УВМ (Вариант №3) — Этап 3 (память и базовые команды)."""
+"""CLI-интерпретатор УВМ (Вариант №3) — Этап 4 (память и АЛУ sgn)."""
 
 import argparse
 import sys
@@ -12,6 +12,8 @@ if ROOT_DIR not in sys.path:
 EXIT_SUCCESS = 0
 EXIT_ERROR = 2
 ZERO_VAL = 0
+ONE_VAL = 1
+NEG_ONE_VAL = -1
 COMMAND_SIZE_BYTES = 4
 MEMORY_SIZE = 4096
 OPCODE_BITS = 7
@@ -24,11 +26,11 @@ OP_READ_MEM = 32
 OP_WRITE_MEM = 122
 OP_SGN = 55
 
-FIELD_BITS_BY_OPCODE: dict[int, int] = {
-    OP_LOAD_CONST: 11,
-    OP_READ_MEM: 16,
-    OP_WRITE_MEM: 25,
-    OP_SGN: 25,
+FIELD_SPECS_BY_OPCODE: dict[int, tuple[int, bool]] = {
+    OP_LOAD_CONST: (11, True),
+    OP_READ_MEM: (16, False),
+    OP_WRITE_MEM: (25, False),
+    OP_SGN: (25, False),
 }
 
 
@@ -39,11 +41,14 @@ class RuntimeUvmError(ValueError):
 def decode_command(word: int) -> tuple[int, int]:
     """Декодирование 32-битного машинного слова в пару полей (A, B)."""
     opcode = word & OPCODE_MASK
-    if opcode not in FIELD_BITS_BY_OPCODE:
+    if opcode not in FIELD_SPECS_BY_OPCODE:
         raise RuntimeUvmError(f"Неизвестный код операции: A={opcode}.")
-    bit_width = FIELD_BITS_BY_OPCODE[opcode]
+    bit_width, is_signed = FIELD_SPECS_BY_OPCODE[opcode]
     mask = (1 << bit_width) - 1
     operand = (word >> OPCODE_BITS) & mask
+    sign_bit = 1 << (bit_width - 1)
+    if is_signed and (operand & sign_bit) != ZERO_VAL:
+        operand -= 1 << bit_width
     return opcode, operand
 
 
@@ -66,6 +71,15 @@ def parse_address_range(range_text: str) -> tuple[int, int]:
             f"Диапазон [{start_addr}:{end_addr}] выходит за пределы памяти."
         )
     return start_addr, end_addr
+
+
+def compute_sgn(value: int) -> int:
+    """Вычисление унарной операции знака sgn для целого числа."""
+    if value > ZERO_VAL:
+        return ONE_VAL
+    if value < ZERO_VAL:
+        return NEG_ONE_VAL
+    return ZERO_VAL
 
 
 def _check_memory_address(address: int) -> None:
@@ -109,9 +123,9 @@ def _execute_instruction(
         memory[operand] = accumulator
         return accumulator
     if opcode == OP_SGN:
-        raise RuntimeUvmError(
-            "Команда sgn() будет реализована на Этапе 4."
-        )
+        _check_memory_address(operand)
+        memory[operand] = compute_sgn(accumulator)
+        return accumulator
     raise RuntimeUvmError(f"Неподдерживаемый код операции: {opcode}.")
 
 
@@ -177,7 +191,7 @@ def main(argv: list[str] | None = None) -> int:
             raise FileNotFoundError(f"Бинарный файл не найден: {bin_path}")
         start_addr, end_addr = parse_address_range(args.range)
         binary_data = bin_path.read_bytes()
-        memory, _ = run_uvm(binary_data)
+        memory, final_acc = run_uvm(binary_data)
         xml_text = build_xml_dump(memory, start_addr, end_addr)
         Path(args.output).write_text(xml_text, encoding="utf-8")
         return EXIT_SUCCESS

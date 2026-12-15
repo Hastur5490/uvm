@@ -3,7 +3,7 @@
 COMMAND_PREFIX = "- "
 KEY_VAL_SEP = ":"
 EMPTY_LEN = 0
-COMMENT_CHAR = "#"
+COMMENT_CHAR = chr(35)
 
 
 class YamlFormatError(ValueError):

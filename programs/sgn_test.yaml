@@ -1,0 +1,19 @@
+program:
+  - op: load_const
+    B: 42
+  - op: sgn
+    B: 20
+  - op: load_const
+    B: 0
+  - op: sgn
+    B: 21
+  - op: load_const
+    B: -15
+  - op: sgn
+    B: 22
+  - op: load_const
+    B: 2
+  - op: read_mem
+    B: 20
+  - op: sgn
+    B: 23

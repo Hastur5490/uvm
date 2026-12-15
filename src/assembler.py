@@ -12,21 +12,30 @@ from src.yaml_reader import YamlFormatError, parse_uvm_yaml
 
 EXIT_SUCCESS = 0
 EXIT_ERROR = 2
-MIN_FIELD_VAL = 0
+MIN_UNSIGNED_VAL = 0
 OPCODE_BITS = 7
 OPCODE_MASK = 0x7F
 COMMAND_SIZE_BYTES = 4
 
-OP_SPECS: dict[str, tuple[int, int]] = {
-    "load_const": (21, 11),
-    "read_mem": (32, 16),
-    "write_mem": (122, 25),
-    "sgn": (55, 25),
+OP_SPECS: dict[str, tuple[int, int, bool]] = {
+    "load_const": (21, 11, True),
+    "read_mem": (32, 16, False),
+    "write_mem": (122, 25, False),
+    "sgn": (55, 25, False),
 }
 
 
 class AssemblyError(ValueError):
     """Исключение при ошибке трансляции инструкции УВМ."""
+
+
+def _get_field_bounds(bit_width: int, is_signed: bool) -> tuple[int, int]:
+    """Вычисление допустимого диапазона значений для поля операнда B."""
+    if is_signed:
+        min_val = -(1 << (bit_width - 1))
+        max_val = (1 << (bit_width - 1)) - 1
+        return min_val, max_val
+    return MIN_UNSIGNED_VAL, (1 << bit_width) - 1
 
 
 def _validate_command(
@@ -36,19 +45,19 @@ def _validate_command(
     op_name = raw_cmd.get("op")
     if not isinstance(op_name, str) or op_name not in OP_SPECS:
         raise AssemblyError(
-            f"Команда #{index}: неизвестная операция '{op_name}'."
+            f"Команда №{index}: неизвестная операция '{op_name}'."
         )
-    opcode, bit_width = OP_SPECS[op_name]
+    opcode, bit_width, is_signed = OP_SPECS[op_name]
     operand = raw_cmd.get("B")
     if not isinstance(operand, int) or isinstance(operand, bool):
         raise AssemblyError(
-            f"Команда #{index} ({op_name}): поле B должно быть целым числом."
+            f"Команда №{index} ({op_name}): поле B должно быть целым числом."
         )
-    max_val = (1 << bit_width) - 1
-    if operand < MIN_FIELD_VAL or operand > max_val:
+    min_val, max_val = _get_field_bounds(bit_width, is_signed)
+    if operand < min_val or operand > max_val:
         raise AssemblyError(
-            f"Команда #{index} ({op_name}): B={operand} вне диапазона "
-            f"[{MIN_FIELD_VAL}..{max_val}]."
+            f"Команда №{index} ({op_name}): B={operand} вне диапазона "
+            f"[{min_val}..{max_val}]."
         )
     return opcode, operand
 
@@ -67,7 +76,7 @@ def encode_command(command: dict[str, int]) -> bytes:
     """Кодирование одной команды из промежуточного представления в 4 байта."""
     opcode = command["A"] & OPCODE_MASK
     operand = command["B"]
-    word = opcode | (operand << OPCODE_BITS)
+    word = opcode | ((operand & 0x1FFFFFF) << OPCODE_BITS)
     return word.to_bytes(COMMAND_SIZE_BYTES, byteorder="little")
 
 
